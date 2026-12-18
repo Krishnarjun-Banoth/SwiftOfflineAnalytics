@@ -1,0 +1,24 @@
+name: Swift package
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: swift --version && xcodebuild -version
+      - run: swift test
+      - run: swift test -c release
+      - run: swift run ReplayDemo
+      - name: Compile libraries for iOS Simulator
+        run: |
+          for scheme in SQLiteOutbox AnalyticsHTTP; do
+            xcodebuild -quiet -scheme "$scheme" -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+          done
